@@ -456,7 +456,10 @@ def _process_ab_cached(src: Path, dst: Path, rel_key: str, ab_cas: Path, script_
     cas_file = ab_cas / f"{cas_key}.bin"
     cas_meta = ab_cas / f"{cas_key}.sha256"
     if cas_file.is_file() and cas_meta.is_file():
-        expected = cas_meta.read_text(encoding="ascii").strip()
+        try:
+            expected = cas_meta.read_text(encoding="ascii").strip()
+        except UnicodeDecodeError:
+            expected = ""  # Malformed cache metadata is a miss.
         if _sha256_file(cas_file) == expected:
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(cas_file, dst)
@@ -464,12 +467,15 @@ def _process_ab_cached(src: Path, dst: Path, rel_key: str, ab_cas: Path, script_
     out_bytes = _convert_ab_single_pass(src.read_bytes())
     out_sha = hashlib.sha256(out_bytes).hexdigest()
     tmp_cas = ab_cas / f".{cas_key}.{uuid.uuid4().hex[:8]}.tmp"
+    tmp_meta = tmp_cas.with_suffix(".meta.tmp")
     try:
         tmp_cas.write_bytes(out_bytes)
         os.replace(tmp_cas, cas_file)
-        cas_meta.write_text(out_sha, encoding="ascii")
+        tmp_meta.write_text(out_sha, encoding="ascii")
+        os.replace(tmp_meta, cas_meta)
     finally:
         tmp_cas.unlink(missing_ok=True)
+        tmp_meta.unlink(missing_ok=True)
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_bytes(out_bytes)
 

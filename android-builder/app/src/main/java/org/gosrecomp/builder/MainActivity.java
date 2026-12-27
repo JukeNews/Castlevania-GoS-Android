@@ -414,14 +414,22 @@ public class MainActivity extends Activity {
     private File copyUriToCache(Uri uri) throws Exception {
         runOnUiThread(() -> statusLabel.setText("Copying selected IPA into app cache…"));
         File dst = new File(getCacheDir(), "donor.ipa");
-        try (InputStream in = getContentResolver().openInputStream(uri);
-             FileOutputStream fos = new FileOutputStream(dst)) {
-            if (in == null) throw new IllegalStateException("Cannot open selected IPA.");
-            byte[] buf = new byte[1024 * 1024];
-            int n;
-            while ((n = in.read(buf)) > 0) {
-                fos.write(buf, 0, n);
+        File partial = File.createTempFile("donor-", ".tmp", getCacheDir());
+        try {
+            try (InputStream in = getContentResolver().openInputStream(uri);
+                 FileOutputStream fos = new FileOutputStream(partial)) {
+                if (in == null) throw new IllegalStateException("Cannot open selected IPA.");
+                byte[] buf = new byte[1024 * 1024];
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    fos.write(buf, 0, n);
+                }
             }
+            java.nio.file.Files.move(partial.toPath(), dst.toPath(),
+                    java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            java.nio.file.Files.deleteIfExists(partial.toPath());
         }
         return dst;
     }
