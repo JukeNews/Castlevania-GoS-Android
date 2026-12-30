@@ -1,0 +1,25 @@
+namespace builder_source_id.policy
+
+const ANDROID_SIGNED_CODE_MAX: i64 = 2147483647
+
+/// Source metadata only: -1 invalid, 0 identity unchanged, 1 permitted advance.
+/// Omitted input is normalized by a strict typed host to the known base code;
+/// this routine does not read or patch ZIPs, binaries, manifests or devices.
+@export("builder_source_version_status_v1")
+pub fn version_status(base: i64, requested: i64) -> i32 {
+    if base < 1 || base > ANDROID_SIGNED_CODE_MAX || requested < base || requested > ANDROID_SIGNED_CODE_MAX {
+        return -1
+    }
+    if requested == base { return 0 }
+    1
+}
+
+/// Pure comparison of already-parsed numeric builder version components.
+@export("builder_source_semver_matches_v1")
+pub fn builder_matches(desktop_major: u64, desktop_minor: u64, desktop_patch: u64,
+                       android_major: u64, android_minor: u64, android_patch: u64) -> u64 {
+    if desktop_major == android_major && desktop_minor == android_minor && desktop_patch == android_patch {
+        return 1
+    }
+    0
+}

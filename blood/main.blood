@@ -1,0 +1,5 @@
+namespace builder_source_id
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("Source metadata preflight only.\n")?
+}

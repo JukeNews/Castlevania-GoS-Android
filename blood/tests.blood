@@ -1,0 +1,84 @@
+namespace builder_source_id.tests
+
+test "version status 0" {
+    assert builder_source_id.policy.version_status(-1i64, (-9223372036854775807i64 - 1i64)) == -1
+    assert builder_source_id.policy.version_status(-1i64, -1i64) == -1
+    assert builder_source_id.policy.version_status(-1i64, 0i64) == -1
+    assert builder_source_id.policy.version_status(-1i64, 1i64) == -1
+    assert builder_source_id.policy.version_status(-1i64, 119i64) == -1
+    assert builder_source_id.policy.version_status(-1i64, 120i64) == -1
+    assert builder_source_id.policy.version_status(-1i64, 121i64) == -1
+    assert builder_source_id.policy.version_status(-1i64, 2147483646i64) == -1
+    assert builder_source_id.policy.version_status(-1i64, 2147483647i64) == -1
+    assert builder_source_id.policy.version_status(-1i64, 2147483648i64) == -1
+    assert builder_source_id.policy.version_status(-1i64, 9223372036854775807i64) == -1
+    assert builder_source_id.policy.version_status(0i64, (-9223372036854775807i64 - 1i64)) == -1
+    assert builder_source_id.policy.version_status(0i64, -1i64) == -1
+    assert builder_source_id.policy.version_status(0i64, 0i64) == -1
+    assert builder_source_id.policy.version_status(0i64, 1i64) == -1
+    assert builder_source_id.policy.version_status(0i64, 119i64) == -1
+    assert builder_source_id.policy.version_status(0i64, 120i64) == -1
+    assert builder_source_id.policy.version_status(0i64, 121i64) == -1
+    assert builder_source_id.policy.version_status(0i64, 2147483646i64) == -1
+    assert builder_source_id.policy.version_status(0i64, 2147483647i64) == -1
+}
+test "version status 1" {
+    assert builder_source_id.policy.version_status(0i64, 2147483648i64) == -1
+    assert builder_source_id.policy.version_status(0i64, 9223372036854775807i64) == -1
+    assert builder_source_id.policy.version_status(1i64, (-9223372036854775807i64 - 1i64)) == -1
+    assert builder_source_id.policy.version_status(1i64, -1i64) == -1
+    assert builder_source_id.policy.version_status(1i64, 0i64) == -1
+    assert builder_source_id.policy.version_status(1i64, 1i64) == 0
+    assert builder_source_id.policy.version_status(1i64, 119i64) == 1
+    assert builder_source_id.policy.version_status(1i64, 120i64) == 1
+    assert builder_source_id.policy.version_status(1i64, 121i64) == 1
+    assert builder_source_id.policy.version_status(1i64, 2147483646i64) == 1
+    assert builder_source_id.policy.version_status(1i64, 2147483647i64) == 1
+    assert builder_source_id.policy.version_status(1i64, 2147483648i64) == -1
+    assert builder_source_id.policy.version_status(1i64, 9223372036854775807i64) == -1
+    assert builder_source_id.policy.version_status(120i64, (-9223372036854775807i64 - 1i64)) == -1
+    assert builder_source_id.policy.version_status(120i64, -1i64) == -1
+    assert builder_source_id.policy.version_status(120i64, 0i64) == -1
+    assert builder_source_id.policy.version_status(120i64, 1i64) == -1
+    assert builder_source_id.policy.version_status(120i64, 119i64) == -1
+    assert builder_source_id.policy.version_status(120i64, 120i64) == 0
+    assert builder_source_id.policy.version_status(120i64, 121i64) == 1
+}
+test "version status 2" {
+    assert builder_source_id.policy.version_status(120i64, 2147483646i64) == 1
+    assert builder_source_id.policy.version_status(120i64, 2147483647i64) == 1
+    assert builder_source_id.policy.version_status(120i64, 2147483648i64) == -1
+    assert builder_source_id.policy.version_status(120i64, 9223372036854775807i64) == -1
+    assert builder_source_id.policy.version_status(2147483647i64, (-9223372036854775807i64 - 1i64)) == -1
+    assert builder_source_id.policy.version_status(2147483647i64, -1i64) == -1
+    assert builder_source_id.policy.version_status(2147483647i64, 0i64) == -1
+    assert builder_source_id.policy.version_status(2147483647i64, 1i64) == -1
+    assert builder_source_id.policy.version_status(2147483647i64, 119i64) == -1
+    assert builder_source_id.policy.version_status(2147483647i64, 120i64) == -1
+    assert builder_source_id.policy.version_status(2147483647i64, 121i64) == -1
+    assert builder_source_id.policy.version_status(2147483647i64, 2147483646i64) == -1
+    assert builder_source_id.policy.version_status(2147483647i64, 2147483647i64) == 0
+    assert builder_source_id.policy.version_status(2147483647i64, 2147483648i64) == -1
+    assert builder_source_id.policy.version_status(2147483647i64, 9223372036854775807i64) == -1
+    assert builder_source_id.policy.version_status(2147483648i64, (-9223372036854775807i64 - 1i64)) == -1
+    assert builder_source_id.policy.version_status(2147483648i64, -1i64) == -1
+    assert builder_source_id.policy.version_status(2147483648i64, 0i64) == -1
+    assert builder_source_id.policy.version_status(2147483648i64, 1i64) == -1
+    assert builder_source_id.policy.version_status(2147483648i64, 119i64) == -1
+}
+test "version status 3" {
+    assert builder_source_id.policy.version_status(2147483648i64, 120i64) == -1
+    assert builder_source_id.policy.version_status(2147483648i64, 121i64) == -1
+    assert builder_source_id.policy.version_status(2147483648i64, 2147483646i64) == -1
+    assert builder_source_id.policy.version_status(2147483648i64, 2147483647i64) == -1
+    assert builder_source_id.policy.version_status(2147483648i64, 2147483648i64) == -1
+    assert builder_source_id.policy.version_status(2147483648i64, 9223372036854775807i64) == -1
+}
+test "observed source builders match and mismatches fail" {
+    assert builder_source_id.policy.builder_matches(1u64, 1u64, 10u64, 1u64, 1u64, 10u64) == 1u64
+    assert builder_source_id.policy.builder_matches(1u64, 1u64, 10u64, 1u64, 1u64, 9u64) == 0u64
+    assert builder_source_id.policy.builder_matches(1u64, 1u64, 10u64, 1u64, 2u64, 10u64) == 0u64
+    assert builder_source_id.policy.builder_matches(1u64, 1u64, 10u64, 2u64, 1u64, 10u64) == 0u64
+    assert builder_source_id.policy.builder_matches(0u64, 0u64, 0u64, 0u64, 0u64, 0u64) == 1u64
+    assert builder_source_id.policy.builder_matches(1u64, 1u64, 18446744073709551615u64, 1u64, 1u64, 18446744073709551615u64) == 1u64
+}
