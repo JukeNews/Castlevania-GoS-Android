@@ -1,5 +1,6 @@
 Package {
  name: "builder_source_id"
+ toolchain: "0.0.28"
  version: "0.1.0"
  entry: "builder_source_id.main"
  ffi: Ffi { symbols: ["builder_source_version_status_v1","builder_source_semver_matches_v1"] }

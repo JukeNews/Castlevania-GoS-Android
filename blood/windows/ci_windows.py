@@ -7,9 +7,9 @@ from stage_archive import PINS, stage, sha_file
 from pe_probe import X64, inspect, query_process, classify, inprocess_pair
 from win_observe import run_observed
 
-VERSION="0.0.24"
+VERSION="0.0.28"
 TARGET="windows-x64"
-SOURCE_PINS={'tests.blood': '8069af702ac1127c9a77ac29cdf4e518527484327e2ce520b767a44d4529c98c', 'policy.blood': 'b4eac4a5991d5f7c0beaf8959ad5eea824299cb7c5f9fa88366e3458b0201fa4', 'package.blood': 'a4f85bacccef9a2328b62b148115000ba7eb5b52b05eae2118c6be00f75fb031', 'main.blood': '79d6119d888aa16cd60ad1432a5dcf49419514e9636b82a4453d81f485a1ee34', 'host_metadata.py': 'd91d5b56748acf3e3e41232dc22818724fb6638f4b0c7445e654fd1b8d577c32', 'ci_metadata.py': '53353e3ca1231248824b433a2c78da9c6ec2969acd2064afa408ce2c37fe4fc6', 'README.md': '31d74871444f959f7dd1437869d5305e403ae4487f470a5a8c92ef3efb249eb4', 'LICENSE': '78fefd8c43863fbf2f9e37f40c163fe71b9c03beea7d7868e9b54700f6e1a3e4'}
+SOURCE_PINS={'LICENSE': '78fefd8c43863fbf2f9e37f40c163fe71b9c03beea7d7868e9b54700f6e1a3e4', 'README.md': '630980616b865f86bfce33d13ba018cb6b1e80e25e59ecbcc283a99b22df2f06', 'ci_metadata.py': '40cee1f60b98e27d29da6f6edf888ac1e62f89594048c3d318854090453e62d0', 'host_metadata.py': 'd91d5b56748acf3e3e41232dc22818724fb6638f4b0c7445e654fd1b8d577c32', 'main.blood': '79d6119d888aa16cd60ad1432a5dcf49419514e9636b82a4453d81f485a1ee34', 'package.blood': '655da382e0b3aeb3734326cfd1e96e3f7955c8307eb8652960996be2299b13da', 'policy.blood': 'b4eac4a5991d5f7c0beaf8959ad5eea824299cb7c5f9fa88366e3458b0201fa4', 'tests.blood': '8069af702ac1127c9a77ac29cdf4e518527484327e2ce520b767a44d4529c98c'}
 METADATA_PINS={'installer/gos_setup/__init__.py': 'a72befe6b35f5d005c7db50a7cf95da18be943b90b1290ac22413cc5e21848ab', 'android-builder/app/build.gradle.kts': 'a4af5e757629a6b09499515640b077646d36c78875284375f428ce50e603dec8'}
 LIBS=("kernel32.lib","synchronization.lib","bcrypt.lib","ws2_32.lib","legacy_stdio_definitions.lib","msvcrt.lib","ucrt.lib","vcruntime.lib")
 
@@ -157,7 +157,7 @@ def one(project,toolroot,work,native):
   need(not Path(env[key]).resolve().is_relative_to(d.resolve()),"runtime state overlaps the component checkout")
  tool=toolroot/"bin/blood.exe"
  version,compiler_observation=observed(tool,["--version"],d,env)
- need(re.fullmatch(r"blood 0\.0\.24(?: \([^\r\n]+\))?",version),"unexpected native Blood banner")
+ need(re.fullmatch(r"blood 0\.0\.28 \((?:#[0-9a-f]+, )?store vintage #[0-9a-f]{8,64}\)",version),"unexpected native Blood banner")
  run([tool,"check"],d,env);run([tool,"--frozen","check"],d,env)
  vm=run([tool,"--frozen","test","--engine","vm"],d,env)
  ok=re.search(r"executed=(\d+) passed=(\d+) failed=(\d+) skipped=(\d+) refused=(\d+)",vm)

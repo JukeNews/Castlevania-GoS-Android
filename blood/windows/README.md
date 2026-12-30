@@ -1,1 +1,2 @@
 Experimental Windows x64 build and execution gate for builder metadata only. Runs the host CLI, five pinned VM suites and 72 independent native DLL comparisons, plus an observed smoke EXE. The Blood compiler and Microsoft toolchain must actually execute on Windows x64. Linux source tests, Wine, emulation and static inspection do not qualify. The job never opens game data or creates an APK. No runtime integration, Android qualification or ARM64 claim.
+This 0.0.28 branch tests the same scalar contract independently from the original 0.0.24 branch.
