@@ -60,8 +60,7 @@ jobs:
           rsync -a --delete \
             --exclude='.git/' \
             --exclude='.github/workflows/sync-*.yml' \
-            --exclude='.env' \
-            --exclude='.env.*' \
+            --exclude='.env*' \
             --exclude='*.pem' \
             --exclude='*.key' \
             --exclude='*.p12' \
