@@ -1,0 +1,37 @@
+name: Detached builder metadata CLI synthetic tests
+on:
+  push:
+    branches: ['experiment/blood-030-host-metadata-cli']
+    paths:
+      - 'blood/host_metadata.py'
+      - 'blood/test_host_metadata_cli.py'
+      - '.github/workflows/blood-030-host-metadata-cli.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic-source-metadata:
+    if: github.repository == 'JukeNews/Castlevania-GoS-Android' && github.event_name == 'push' && github.ref == 'refs/heads/experiment/blood-030-host-metadata-cli'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            /blood/host_metadata.py
+            /blood/test_host_metadata_cli.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Verify candidate source and run synthetic CLI tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse HEAD^)" = 'fcaecb9b4e9114e50675f2831b5f620f59c3d475'
+          diff -u <(printf '%s\n' .github/workflows/blood-030-host-metadata-cli.yml blood/host_metadata.py blood/test_host_metadata_cli.py | sort) <(git diff --name-only HEAD^ HEAD | sort)
+          printf '%s  %s\n' 5fd4f416423709ccddb10e5238d0fe1cd2c83749eebb4624b27c6f5f4a2416dd blood/host_metadata.py a024b9ddca467a5309ac91027fd7c1afb1796a94fc752ea49fcd8b17ced411ab blood/test_host_metadata_cli.py | sha256sum -c -
+          python --version
+          python -B -m unittest discover -s blood -p 'test_host_metadata_cli.py' -v

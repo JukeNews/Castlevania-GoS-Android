@@ -44,9 +44,18 @@ def main():
  parser.add_argument("--repo",required=True,type=Path)
  parser.add_argument("--requested-version-code",type=str)
  args=parser.parse_args()
- desktop,android,base=read_metadata(args.repo)
- if args.requested_version_code is not None and not re.fullmatch(r"[1-9][0-9]*",args.requested_version_code):raise SystemExit("invalid requested integer version code")
- code=strict_code(base,int(args.requested_version_code) if args.requested_version_code is not None else None)
+ try:
+  desktop,android,base=read_metadata(args.repo)
+ except (OSError,ValueError,RuntimeError):
+  # Path.resolve can report a symlink loop as RuntimeError on Python 3.12.
+  parser.exit(2,"invalid or unreadable source metadata\n")
+ try:
+  requested=args.requested_version_code
+  if requested is not None and not re.fullmatch(r"[1-9][0-9]*",requested):
+   parser.exit(2,"invalid requested code\n")
+  code=strict_code(base,int(requested) if requested is not None else None)
+ except ValueError:
+  parser.exit(2,"invalid requested code\n")
  result={"desktop_builder":".".join(map(str,desktop)),"android_builder":".".join(map(str,android)),"matches":desktop==android,"source_builder_code":base,"requested_source_code":code,"metadata_only":True}
  print(json.dumps(result,sort_keys=True))
  if desktop!=android:raise SystemExit(1)
