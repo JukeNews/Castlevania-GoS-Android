@@ -1,0 +1,108 @@
+name: Detached builder metadata CLI native host parity
+on:
+  push:
+    branches: ['verify/blood-030-host-metadata-cli-cross-platform']
+    paths:
+      - '.github/workflows/blood-030-host-metadata-cli-cross-platform.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic-source-metadata:
+    if: github.repository == 'JukeNews/Castlevania-GoS-Android' && github.event_name == 'push' && github.ref == 'refs/heads/verify/blood-030-host-metadata-cli-cross-platform'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            python_arch: x64
+          - runner: macos-15
+            python_arch: arm64
+    name: Synthetic metadata CLI – ${{ matrix.runner }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    env:
+      GIT_CONFIG_COUNT: '2'
+      GIT_CONFIG_KEY_0: core.autocrlf
+      GIT_CONFIG_VALUE_0: 'false'
+      GIT_CONFIG_KEY_1: core.eol
+      GIT_CONFIG_VALUE_1: lf
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          sparse-checkout: |
+            /blood/host_metadata.py
+            /blood/test_host_metadata_cli.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+          architecture: ${{ matrix.python_arch }}
+      - name: Verify exact sources and native Python host; run unchanged synthetic tests
+        shell: python
+        run: |
+          import ctypes, hashlib, os, platform, subprocess, sys
+          from pathlib import Path
+
+          def need(ok, message):
+              if not ok:
+                  raise RuntimeError(message)
+
+          def git(*args):
+              return subprocess.check_output(["git", *args], text=True).strip()
+
+          base = "d53d0a14f3f516f4352be80a9c039dad6d00b32d"
+          need(git("rev-parse", "HEAD") == os.environ["GITHUB_SHA"], "wrong checkout")
+          need(git("rev-parse", "HEAD^") == base, "wrong candidate parent")
+          need(git("diff", "--name-only", "HEAD^", "HEAD").splitlines() ==
+               [".github/workflows/blood-030-host-metadata-cli-cross-platform.yml"],
+               "unexpected candidate changes")
+          pins = {
+              "blood/host_metadata.py": "5fd4f416423709ccddb10e5238d0fe1cd2c83749eebb4624b27c6f5f4a2416dd",
+              "blood/test_host_metadata_cli.py": "a024b9ddca467a5309ac91027fd7c1afb1796a94fc752ea49fcd8b17ced411ab",
+          }
+          for name, expected in pins.items():
+              p = Path(name)
+              need(p.is_file() and not p.is_symlink() and hashlib.sha256(p.read_bytes()).hexdigest() == expected,
+                   "source pin differs: " + name)
+              print(name + ": exact SHA256 verified", flush=True)
+
+          system = platform.system()
+          need(sys.version_info[:2] == (3, 12) and ctypes.sizeof(ctypes.c_void_p) == 8, "wrong Python architecture/version")
+          if system == "Windows":
+              from ctypes import wintypes
+
+              need(os.environ.get("RUNNER_ARCH") == "X64" and platform.machine().lower() in ("amd64", "x86_64"),
+                   "wrong Windows host architecture")
+              kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+              current = kernel.GetCurrentProcess
+              current.argtypes = []
+              current.restype = wintypes.HANDLE
+              probe = kernel.IsWow64Process2
+              probe.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.USHORT), ctypes.POINTER(wintypes.USHORT)]
+              probe.restype = wintypes.BOOL
+              process, native = wintypes.USHORT(), wintypes.USHORT()
+              need(bool(probe(current(), ctypes.byref(process), ctypes.byref(native))) and
+                   process.value == 0 and native.value == 0x8664, "not a native Windows x64 Python process")
+          elif system == "Darwin":
+              need(os.environ.get("RUNNER_ARCH") == "ARM64" and platform.machine() == "arm64",
+                   "wrong macOS ARM64 host architecture")
+              translated = subprocess.run(
+                  ["/usr/sbin/sysctl", "-in", "sysctl.proc_translated"],
+                  capture_output=True, text=True, check=False
+              )
+              need(translated.returncode == 0 and translated.stdout.strip() in ("", "0"), "translated or unknown process")
+          else:
+              raise RuntimeError("unexpected host")
+          print("Native Python " + platform.python_version() + " on " + system + " " + platform.machine(), flush=True)
+
+          # No real builder files are checked out. Tests create synthetic inputs
+          # in temporary directories and report platform-limited symlink skips
+          # without changing any error expectations.
+          result = subprocess.run([sys.executable, "-B", "-m", "unittest", "discover",
+                                   "-s", "blood", "-p", "test_host_metadata_cli.py", "-v"],
+                                  check=False)
+          need(result.returncode == 0, "synthetic CLI tests failed")
+          need(all(hashlib.sha256(Path(name).read_bytes()).hexdigest() == expected
+                   for name, expected in pins.items()), "candidate source changed during tests")
